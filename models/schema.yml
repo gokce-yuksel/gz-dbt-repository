@@ -3,11 +3,55 @@ version: 2
 sources:
   - name: raw
     schema: gz_raw_data
+    description: "Raw source dataset for Greenweez"
     tables:
       - name: sales
         identifier: raw_gz_sales
+        description: "Sales of Greenweez / one row per product_id found in each orders_id"
+        columns:
+          - name: date_date
+            description: "Purchase date"
+          - name: orders_id
+            description: "Order identifier"
+          - name: pdt_id
+            description: "Identifier of the sold product"
+          - name: revenue
+            description: "Revenue generated from the order"
+          - name: quantity
+            description: "The quantity of products purchased for a given order"
+        tests:
+          - dbt_utils.unique_combination_of_columns:
+              arguments:
+                combination_of_columns:
+                  - orders_id
+                  - pdt_id
+
       - name: product
         identifier: raw_gz_product
+        description: "Product catalog of Greenweez / each row represents a product with its attributes"
+        columns:
+          - name: products_id
+            description: "Unique identifier of the product"
+            tests:
+              - unique
+              - not_null
+          - name: purchase_price
+            description: "Purchase price of the product"
+          - name: product_name
+            description: "Name of the product"
+
       - name: ship
         identifier: raw_gz_ship
-
+        description: "Shipment information of Greenweez / each row corresponds to a shipment related to an order"
+        columns:
+          - name: orders_id
+            description: "Order identifier"
+            tests:
+              - unique
+              - not_null
+          - name: shipping_fee
+            description: "Shipping cost for the order"
+          - name: log_cost
+            description: "Logistics cost associated with the order"
+          - name: ship_cost
+            description: "Shipping cost charged for the order"
